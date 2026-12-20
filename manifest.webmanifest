@@ -1,0 +1,28 @@
+{
+  "id": "/sprintlog/",
+  "name": "Sprintlog",
+  "short_name": "Sprintlog",
+  "description": "Sprint training log for reps, split times, wind and coaching cues.",
+  "start_url": "/sprintlog/Sprint%20split%20log.html",
+  "scope": "/sprintlog/",
+  "display": "standalone",
+  "display_override": [
+    "standalone"
+  ],
+  "background_color": "#0D151B",
+  "theme_color": "#0D151B",
+  "icons": [
+    {
+      "src": "/sprintlog/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/sprintlog/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
