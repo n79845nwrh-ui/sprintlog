@@ -1,0 +1,910 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Sprint split log</title>
+<meta name="claude:search" content="A mobile sprint training log for a 100 m sprinter. Log each session's reps with split times at chosen marks, see segment times and speeds, record wind and the coaching cues used, and review weekly bests. Looks like a clean timing sheet. Also called a track and field training diary or sprint splits tracker.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one track-side column (max 640px). Top bar with the app name and New session, a three-way tab strip
+   (Weeks / Bests / Cues), and sessions that open as full-width detail or editor panels replacing the list. */
+:root {
+  --bg: #EDF0F3;
+  --surface: #FFFFFF;
+  --surface-2: #F4F6F8;
+  --ink: #101C26;
+  --muted: #566879;
+  --line: #D3DBE2;
+  --accent: #1B5CC8;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E1EBFA;
+  --good: #17784B;
+  --warn: #965800;
+  --bad: #B3342F;
+  --bad-soft: #FBE7E5;
+  --series-1: #257de0; --series-2: #f47230; --grid: #E4E9ED;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D151B; --surface: #152029; --surface-2: #1B2833; --ink: #E6EDF2; --muted: #93A5B2; --line: #2A3945;
+    --accent: #6AA2FF; --accent-ink: #0D151B; --accent-soft: #1B2F4D;
+    --good: #4CC38A; --warn: #F0B04A; --bad: #FF8A82; --bad-soft: #3A1D1F; --series-1: #338ced; --series-2: #e76624; --grid: #26343F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D151B; --surface: #152029; --surface-2: #1B2833; --ink: #E6EDF2; --muted: #93A5B2; --line: #2A3945;
+  --accent: #6AA2FF; --accent-ink: #0D151B; --accent-soft: #1B2F4D;
+  --good: #4CC38A; --warn: #F0B04A; --bad: #FF8A82; --bad-soft: #3A1D1F; --series-1: #338ced; --series-2: #e76624; --grid: #26343F;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 16px/1.45 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 64px;
+}
+.wrap { max-width: 640px; margin: 0 auto; display: grid; gap: 18px; min-width: 0; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--font-display); font-weight: 700; letter-spacing: 0.01em; line-height: 1.1; }
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.2rem; font-weight: 600; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+.btn, .chip, .tab, .link, .srow { font: inherit; color: inherit; cursor: pointer; }
+.btn {
+  min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--surface); font-weight: 600;
+}
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.danger { color: var(--bad); border-color: var(--bad); }
+.btn.wide { width: 100%; }
+.btn[disabled] { opacity: 0.6; cursor: progress; }
+.link { background: none; border: 0; padding: 8px 0; color: var(--accent); font-weight: 600; min-height: 40px; }
+.link.danger { color: var(--bad); }
+
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
+.tab { min-height: 40px; border: 0; background: none; border-radius: 7px; font-weight: 600; color: var(--muted); }
+.tab[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+
+.note, .alert { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 10px 12px; font-size: 14px; color: var(--muted); }
+.alert { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); font-weight: 500; }
+.note .link { padding: 0; min-height: 0; margin-left: 4px; }
+
+/* Week list */
+.weeks { display: grid; gap: 26px; }
+.week { display: grid; gap: 10px; }
+.week-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.wsum { color: var(--muted); font-size: 14px; }
+.pbs { display: flex; flex-wrap: wrap; gap: 8px; }
+.pb { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: 14px; }
+.pbd { color: var(--muted); font-weight: 500; }
+.pb b { font-size: 15px; font-weight: 500; }
+.delta { font-size: 12px; color: var(--muted); }
+.delta.up { color: var(--good); }
+.delta.dn { color: var(--warn); }
+.slist { display: grid; gap: 8px; }
+.srow { text-align: left; display: grid; gap: 6px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; width: 100%; }
+.srow-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.sdate { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; }
+.stype { color: var(--muted); font-size: 14px; }
+.smeta { color: var(--muted); font-size: 14px; }
+.tag { font: 600 11px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); }
+.mini { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.mini b { color: var(--ink); font-weight: 500; }
+
+.empty { display: grid; gap: 10px; padding: 24px 16px; background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; justify-items: start; }
+.empty p { max-width: 46ch; color: var(--muted); }
+
+/* Bests */
+.bests { display: grid; gap: 10px; }
+.best { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 4px; }
+.best-main { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.evt { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; }
+.big { font-family: var(--font-display); font-weight: 700; font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.bmeta { color: var(--muted); font-size: 14px; }
+
+/* Progress */
+.chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.sechead { font: 600 12px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.lg { display: inline-flex; align-items: center; gap: 8px; }
+.lg::before { content: ""; width: 16px; height: 3px; border-radius: 2px; background: var(--series-1); }
+.lg.avg::before { background: var(--series-2); }
+.chartbox { position: relative; min-width: 0; border-radius: 8px; }
+.chartsvg { display: block; max-width: 100%; }
+.ctip { position: absolute; top: 6px; z-index: 2; pointer-events: none; min-width: 132px; display: grid; gap: 4px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14); font-size: 13px; }
+.ctip .ch { color: var(--muted); font-size: 12px; }
+.ctr { display: flex; align-items: baseline; gap: 8px; }
+.ctr .ck { width: 14px; height: 3px; border-radius: 2px; flex: none; align-self: center; }
+.ctr b { font-weight: 600; font-size: 15px; }
+.ctr .cn { color: var(--muted); }
+.tbl td.up { color: var(--good); }
+.tbl td.dn { color: var(--warn); }
+
+/* Cues */
+.cuerow { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.cuerow:last-child { border-bottom: 0; }
+.cuerow .cn { font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.cuerow .cs { color: var(--muted); font-size: 14px; text-align: right; flex: none; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px; }
+.panel.pad { padding: 14px; display: grid; gap: 10px; }
+
+/* Forms */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 14px; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.field { display: grid; gap: 6px; min-width: 0; align-content: start; }
+label, .lbl { font-size: 12px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.hint { font-size: 13px; color: var(--muted); }
+.in {
+  width: 100%; min-width: 0; min-height: 44px; padding: 8px 12px; font: inherit; font-size: 16px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+}
+textarea.in { resize: vertical; min-height: 76px; }
+.in.short { width: 96px; flex: none; }
+.in.num { font-family: var(--font-mono); font-size: 18px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.grow { flex: 1 1 160px; }
+.chip { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 15px; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.editbar { display: flex; gap: 10px; justify-content: space-between; }
+.editbar .btn.primary { flex: 1; }
+
+.rep { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 14px; }
+#reps { display: grid; gap: 12px; }
+.rep-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.rep-total { font-family: var(--font-display); font-weight: 700; font-size: 1.8rem; margin-left: auto; font-variant-numeric: tabular-nums; }
+.rep-act { display: flex; gap: 14px; flex-basis: 100%; }
+.times { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.tcell { display: grid; gap: 4px; min-width: 0; align-content: start; }
+.calc { display: grid; font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-height: 2.5em; }
+.calc .err { color: var(--bad); font-family: var(--font-body); }
+.cuelist { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Detail */
+.detail { display: grid; gap: 14px; }
+.back { justify-self: start; padding: 4px 0; }
+.dmeta { color: var(--muted); }
+.notes { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.rd { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; }
+.rd-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.rd-head .rep-total { margin-left: auto; }
+.scroll { overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 14px; }
+.tbl th { font: 600 11px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 4px 8px; }
+.tbl th:first-child, .tbl td:first-child { text-align: left; }
+.tbl td { text-align: right; padding: 7px 8px; border-top: 1px solid var(--line); }
+.tbl tr.peak td { background: var(--accent-soft); }
+.pk { font: 600 10px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-left: 6px; }
+.chips-ro { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips-ro span { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; background: var(--surface-2); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.confirm { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--bad); border-radius: 8px; background: var(--bad-soft); }
+.confirm .row { gap: 10px; }
+.aided { color: var(--warn); font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .btn, .chip, .tab { transition: background-color 0.12s, border-color 0.12s; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Sprint split log</h1>
+    <button type="button" class="btn primary" id="new" data-act="new">New session</button>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Log sections">
+    <button type="button" class="tab" data-act="tab" data-tab="log">Log</button>
+    <button type="button" class="tab" data-act="tab" data-tab="progress">Progress</button>
+    <button type="button" class="tab" data-act="tab" data-tab="bests">Bests</button>
+    <button type="button" class="tab" data-act="tab" data-tab="cues">Cues</button>
+  </nav>
+  <main id="view"></main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DEFAULT_CUES = ['Push the floor away', 'Stay tall', 'Relax jaw and hands', 'Heels under hips',
+    'Low shin angle out of blocks', 'Quick ground contact', 'Drive elbows back', 'Hold form to the line'];
+  var TYPES = ['Acceleration', 'Max velocity', 'Speed endurance', 'Full 100 m', 'Block starts', 'Race / meet', 'Other'];
+  var STARTS = ['Blocks', '3-point', 'Standing', 'Flying'];
+  var DISTS = [30, 60, 100, 150, 200];
+  var LS_KEY = 'sprintlog.v1';
+
+  var S = {
+    tab: 'log', bench: '', chart: null, view: 'list', sessions: [], library: [], loaded: false, mode: 'wait', db: null,
+    draft: null, detailId: null, confirm: false, timedOut: false, loadErr: '', saving: false, dirty: false, returnTo: 'list'
+  };
+  var view = document.getElementById('view');
+  var resolveDb;
+  var dbReady = new Promise(function (r) { resolveDb = r; });
+
+  /* ---------- helpers ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayStr() { return ymd(new Date()); }
+  function parseD(s) { var p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function mondayOf(s) { var d = parseD(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); }
+  function fmtShort(s) { return parseD(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  function fmtDay(s) { return parseD(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
+  function weekLabel(mon) {
+    var a = parseD(mon), b = new Date(a); b.setDate(b.getDate() + 6);
+    if (a.getMonth() === b.getMonth()) return a.getDate() + '–' + b.getDate() + ' ' + b.toLocaleDateString('en-GB', { month: 'short' });
+    return fmtShort(mon) + ' – ' + fmtShort(ymd(b));
+  }
+  function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function fmt(t) { return t == null ? '–' : t.toFixed(2); }
+  function fmtV(v) { return v == null ? '–' : v.toFixed(1); }
+  function sgn(n, dp) { return (n > 0.0001 ? '+' : n < -0.0001 ? '−' : '±') + Math.abs(n).toFixed(dp); }
+  function toNum(v) { if (v == null || v === '') return null; var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+
+  function marksFrom(distance, text) {
+    var d = Number(distance) || 0, set = {};
+    String(text || '').split(/[\s,;/·]+/).forEach(function (x) { var n = parseFloat(x); if (isFinite(n) && n > 0 && n < d) set[n] = 1; });
+    var arr = Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+    if (d > 0) arr.push(d);
+    return arr;
+  }
+  function defaultMarks(d) { d = Number(d); if (d >= 150) return '50, 100'; if (d > 80) return '30, 60'; if (d > 40) return '30'; if (d > 20) return '10, 20'; return ''; }
+  function everyN(d, n) { var a = []; for (var x = n; x < d; x += n) a.push(x); return a.join(', '); }
+
+  function calcRep(marks, times) {
+    var out = [], pT = 0, pD = 0;
+    marks.forEach(function (d, i) {
+      var t = times[i];
+      if (t == null || !isFinite(t) || t <= 0) { out.push(null); return; }
+      var seg = t - pT, dd = d - pD;
+      if (seg <= 0) { out.push({ t: t, bad: true }); return; }
+      out.push({ t: t, seg: seg, dd: dd, v: dd / seg, from: pD, to: d }); pT = t; pD = d;
+    });
+    return out;
+  }
+  function repTotal(r) {
+    var f = (r.splits || []).filter(function (x) { return x.d === Number(r.distance); })[0];
+    return f && f.t > 0 ? f.t : null;
+  }
+  function isAided(r) { return (Number(r.distance) === 100 || Number(r.distance) === 200) && r.wind != null && r.wind > 2.0; }
+  function keyOf(r) { return r.distance + '|' + r.start; }
+  function labelOf(d, start) { return d + ' m' + (start === 'Flying' ? ' fly' : start && start !== 'Blocks' ? ' ' + start.toLowerCase() : ''); }
+  var PRIMARY = [[10, 'Blocks'], [20, 'Blocks'], [30, 'Blocks'], [60, 'Blocks'], [30, 'Flying']];
+  function rank(d, start) { for (var i = 0; i < PRIMARY.length; i++) if (PRIMARY[i][0] === d && PRIMARY[i][1] === start) return i; return 100; }
+  function cmpBench(a, b) { return rank(a.d, a.start) - rank(b.d, b.start) || a.d - b.d || a.start.localeCompare(b.start); }
+  function benchLabel(k) { var p = k.split('|'); return labelOf(Number(p[0]), p[1]); }
+  function cmpSess(a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : String(b.savedAt || '').localeCompare(String(a.savedAt || '')); }
+
+  function allCues() {
+    var out = [];
+    function add(c) { c = String(c || '').trim(); if (c && !out.some(function (x) { return x.toLowerCase() === c.toLowerCase(); })) out.push(c); }
+    DEFAULT_CUES.forEach(add); S.library.forEach(add);
+    S.sessions.forEach(function (s) { (s.reps || []).forEach(function (r) { (r.cues || []).forEach(add); }); });
+    if (S.draft) S.draft.reps.forEach(function (r) { r.cues.forEach(add); });
+    return out;
+  }
+
+  /* ---------- data layer ---------- */
+  function loadLocal() {
+    try { var j = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (j) { S.sessions = j.sessions || []; S.library = j.library || []; } } catch (e) {}
+  }
+  function persistLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify({ sessions: S.sessions, library: S.library })); } catch (e) {} }
+  function upsertLocal(s) {
+    var i = S.sessions.findIndex(function (x) { return x.id === s.id; });
+    if (i >= 0) S.sessions[i] = s; else S.sessions.push(s);
+  }
+  async function saveSession(s) {
+    await dbReady;
+    if (S.db) await S.db.doc('sessions/' + s.id).set(s);
+    upsertLocal(s);
+    if (!S.db) persistLocal();
+  }
+  async function deleteSession(id) {
+    await dbReady;
+    if (S.db) await S.db.doc('sessions/' + id).delete();
+    S.sessions = S.sessions.filter(function (x) { return x.id !== id; });
+    if (!S.db) persistLocal();
+  }
+  async function saveLibrary() {
+    await dbReady;
+    try { if (S.db) await S.db.doc('settings/cues').set({ list: S.library }); else persistLocal(); } catch (e) {}
+  }
+
+  async function init() {
+    render();
+    setTimeout(function () { if (!S.loaded) { S.timedOut = true; refresh(); } }, 10000);
+    var db = null;
+    try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch (e) { db = null; }
+    if (!db) {
+      S.mode = 'local'; loadLocal(); S.loaded = true; S.timedOut = false; resolveDb(); refresh(); return;
+    }
+    S.db = db; S.mode = 'db'; resolveDb();
+    db.collection('sessions').onSnapshot(function (snap) {
+      S.sessions = snap.docs.map(function (d) { return JSON.parse(JSON.stringify(Object.assign({ id: d.id }, d.data()))); });
+      if (!snap.metadata.fromCache || snap.docs.length) { S.loaded = true; S.timedOut = false; }
+      refresh();
+    }, function (err) { S.loaded = true; S.loadErr = (err && err.code) || 'error'; refresh(); });
+    db.doc('settings/cues').onSnapshot(function (snap) {
+      S.library = snap.exists && snap.data() && Array.isArray(snap.data().list) ? snap.data().list.slice() : [];
+    }, function () {});
+  }
+  function refresh() {
+    if (S.view === 'edit') return;
+    var a = document.activeElement;
+    if (a && view.contains(a) && /INPUT|TEXTAREA/.test(a.tagName)) { S.dirty = true; return; }
+    render();
+  }
+  document.addEventListener('focusout', function () {
+    setTimeout(function () { if (S.dirty && S.view !== 'edit') { var a = document.activeElement; if (!(a && view.contains(a) && /INPUT|TEXTAREA/.test(a.tagName))) { S.dirty = false; render(); } } }, 0);
+  });
+
+  /* ---------- drafts ---------- */
+  function newRep(from) {
+    return { id: uid('r_'), distance: from ? from.distance : '100', start: from ? from.start : 'Blocks', markText: from ? from.markText : '30, 60',
+      t: {}, wind: '', feel: null, cues: from ? from.cues.slice() : [], note: '' };
+  }
+  function newDraft() {
+    return { id: uid('s_'), isNew: true, date: todayStr(), type: 'Acceleration', venue: '', conditions: '', notes: '', createdAt: '', example: false, reps: [newRep(null)] };
+  }
+  function toDraft(s, repeat) {
+    return {
+      id: repeat ? uid('s_') : s.id, isNew: !!repeat, date: repeat ? todayStr() : s.date, type: s.type, venue: s.venue || '',
+      conditions: repeat ? '' : (s.conditions || ''), notes: repeat ? '' : (s.notes || ''), createdAt: repeat ? '' : (s.createdAt || ''), example: false,
+      reps: s.reps.map(function (r) {
+        var t = {};
+        if (!repeat) r.splits.forEach(function (x) { if (x.t != null) t[String(x.d)] = String(x.t); });
+        return { id: uid('r_'), distance: String(r.distance), start: r.start,
+          markText: r.splits.slice(0, -1).map(function (x) { return x.d; }).join(', '), t: t,
+          wind: repeat || r.wind == null ? '' : String(r.wind), feel: repeat ? null : (r.feel || null), cues: (r.cues || []).slice(), note: repeat ? '' : (r.note || '') };
+      })
+    };
+  }
+  function repToStored(r) {
+    var dist = Number(r.distance), marks = marksFrom(dist, r.markText);
+    return { id: r.id, distance: dist, start: r.start,
+      splits: marks.map(function (d) { return { d: d, t: toNum(r.t[d]) }; }),
+      wind: toNum(r.wind), feel: r.feel || null, cues: r.cues.slice(), note: String(r.note || '').trim() };
+  }
+  function buildSession() {
+    var d = S.draft;
+    if (!d.date) return { err: 'Pick a date for the session.' };
+    var reps = d.reps.map(repToStored).filter(function (r) { return r.splits.some(function (x) { return x.t != null; }) || r.cues.length || r.note; });
+    if (!reps.length) return { err: 'Add at least one rep with a time.' };
+    for (var i = 0; i < reps.length; i++) {
+      var r = reps[i];
+      if (!(r.distance > 0)) return { err: 'Rep ' + (i + 1) + ' needs a distance.' };
+      var res = calcRep(r.splits.map(function (x) { return x.d; }), r.splits.map(function (x) { return x.t; }));
+      if (res.some(function (x) { return x && x.bad; })) return { err: 'Rep ' + (i + 1) + ': split times must increase along the track.' };
+    }
+    var now = new Date().toISOString();
+    return { session: { id: d.id, date: d.date, type: d.type, venue: d.venue.trim(), conditions: d.conditions.trim(), notes: d.notes.trim(),
+      reps: reps, example: false, createdAt: d.createdAt || now, savedAt: now } };
+  }
+
+  /* ---------- HTML builders: list views ---------- */
+  function statusHTML() {
+    var h = '';
+    if (S.mode === 'local' && S.loaded) h += '<p class="note">Cloud storage is not available here, so sessions are saved on this device only.</p>';
+    if (S.loadErr) h += '<p class="note">Saved sessions could not be loaded (' + esc(S.loadErr) + '). New sessions may not save.</p>';
+    if (S.timedOut && !S.loaded) h += '<p class="note">Still waiting for your saved sessions. What you see may be out of date.</p>';
+    return h;
+  }
+  function exampleBanner() {
+    if (!S.sessions.some(function (s) { return s.example; })) return '';
+    return '<p class="note">Some sessions here are examples so you can see how the log works.<button type="button" class="link" data-act="clear-examples">Clear examples</button></p>';
+  }
+  function emptyHTML() {
+    return '<div class="empty"><h2>Your log starts here</h2>' +
+      '<p>Log a session to see split times and speeds for every rep, weekly bests by event, and which cues feel best.</p>' +
+      (S.loaded ? '' : '<p class="hint">Checking for saved sessions…</p>') +
+      '<button type="button" class="btn primary" data-act="new">Log your first session</button></div>';
+  }
+  function sessionBests(s) {
+    var m = {};
+    s.reps.forEach(function (r) { var t = repTotal(r); if (t == null) return; var k = keyOf(r); if (!m[k] || t < m[k].t) m[k] = { t: t, d: r.distance, start: r.start }; });
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return a.d - b.d || a.start.localeCompare(b.start); });
+  }
+  function sessionRow(s) {
+    var b = sessionBests(s).map(function (x) { return '<span>' + labelOf(x.d, x.start) + ' <b class="num">' + fmt(x.t) + '</b></span>'; }).join('');
+    return '<button type="button" class="srow" data-act="open" data-id="' + esc(s.id) + '">' +
+      '<span class="srow-top"><span class="sdate">' + fmtDay(s.date) + '</span><span class="stype">' + esc(s.type) + '</span>' + (s.example ? '<span class="tag">Example</span>' : '') + '</span>' +
+      '<span class="smeta">' + plural(s.reps.length, 'rep') + (s.venue ? ' · ' + esc(s.venue) : '') + '</span>' +
+      (b ? '<span class="mini">' + b + '</span>' : '') + '</button>';
+  }
+  /* ---------- months, bests, progress ---------- */
+  function monthLabel(m) { var p = m.split('-').map(Number); return new Date(p[0], p[1] - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
+  function monthShort(m, withYear) {
+    var p = m.split('-').map(Number);
+    return new Date(p[0], p[1] - 1, 1).toLocaleDateString('en-GB', { month: 'short' }) + (withYear ? ' ' + String(p[0]).slice(2) : '');
+  }
+  function monthIdx(m) { var p = m.split('-').map(Number); return p[0] * 12 + p[1] - 1; }
+
+  /* Every timed mark of every rep becomes one row: the time at 10 m, 20 m, 30 m, 60 m and so on. */
+  function sessionRows(s) {
+    var out = [];
+    (s.reps || []).forEach(function (r) {
+      var res = calcRep(r.splits.map(function (x) { return x.d; }), r.splits.map(function (x) { return x.t; }));
+      r.splits.forEach(function (sp, i) {
+        var x = res[i]; if (!x || x.bad) return;
+        out.push({ k: sp.d + '|' + r.start, d: sp.d, start: r.start, t: sp.t, wind: r.wind, aided: sp.d === Number(r.distance) && isAided(r) });
+      });
+    });
+    return out;
+  }
+  function monthsData() {
+    var g = {};
+    S.sessions.forEach(function (s) { var m = s.date.slice(0, 7); (g[m] = g[m] || []).push(s); });
+    var last = {}, out = [];
+    Object.keys(g).sort().forEach(function (m) {
+      var ss = g[m].sort(cmpSess), reps = 0, st = {};
+      ss.forEach(function (s) {
+        reps += s.reps.length;
+        sessionRows(s).forEach(function (x) {
+          var o = st[x.k] = st[x.k] || { k: x.k, d: x.d, start: x.start, best: x.t, sum: 0, n: 0 };
+          if (x.t < o.best) o.best = x.t;
+          o.sum += x.t; o.n++;
+        });
+      });
+      var bests = Object.keys(st).map(function (k) { return st[k]; }).sort(cmpBench);
+      bests.forEach(function (o) { o.delta = last[o.k] != null ? o.best - last[o.k] : null; });
+      bests.forEach(function (o) { last[o.k] = o.best; });
+      out.push({ m: m, ss: ss, reps: reps, bests: bests, stats: st });
+    });
+    return out;
+  }
+  function pbChip(b) {
+    return '<span class="pb"><span class="pbd">' + labelOf(b.d, b.start) + '</span><b class="num">' + fmt(b.best) + '</b>' +
+      (b.delta != null ? '<span class="delta num ' + (b.delta < -0.004 ? 'up' : b.delta > 0.004 ? 'dn' : '') + '" title="Change since the last month you timed this mark">' + sgn(b.delta, 2) + '</span>' : '') + '</span>';
+  }
+  function logHTML() {
+    var st = statusHTML();
+    if (!S.sessions.length) return st + emptyHTML();
+    var nowM = todayStr().slice(0, 7);
+    return st + exampleBanner() + '<p class="hint">Monthly bests show the change since the last month you timed that mark.</p>' +
+      '<div class="weeks">' + monthsData().reverse().map(function (w) {
+        return '<section class="week"><div class="week-head"><h2>' + monthLabel(w.m) + '</h2>' + (w.m === nowM ? '<span class="tag">This month</span>' : '') + '</div>' +
+          '<p class="wsum">' + plural(w.ss.length, 'session') + ' · ' + plural(w.reps, 'rep') + '</p>' +
+          (w.bests.length ? '<div class="pbs">' + w.bests.map(pbChip).join('') + '</div>' : '') +
+          '<div class="slist">' + w.ss.map(sessionRow).join('') + '</div></section>';
+      }).join('') + '</div>';
+  }
+
+  function benchOptions(months) {
+    var seen = {};
+    PRIMARY.forEach(function (p) { seen[p[0] + '|' + p[1]] = { k: p[0] + '|' + p[1], d: p[0], start: p[1], primary: true }; });
+    months.forEach(function (m) {
+      Object.keys(m.stats).forEach(function (k) { if (!seen[k]) seen[k] = { k: k, d: m.stats[k].d, start: m.stats[k].start, primary: false }; });
+    });
+    return Object.keys(seen).map(function (k) { return seen[k]; }).sort(cmpBench);
+  }
+  function chartPoints(key) {
+    return monthsData().filter(function (m) { return m.stats[key]; }).map(function (m) {
+      var o = m.stats[key]; return { m: m.m, best: o.best, avg: o.sum / o.n, n: o.n };
+    });
+  }
+  function progressHTML() {
+    var st = statusHTML(), months = monthsData();
+    if (!months.length) return st + '<div class="empty"><h2>No progression yet</h2><p>Your best and average time at each mark plot here by month once you log timed reps.</p><button type="button" class="btn primary" data-act="new">Log a session</button></div>';
+    var opts = benchOptions(months);
+    function has(k) { return months.some(function (m) { return m.stats[k]; }); }
+    if (!S.bench || !opts.some(function (o) { return o.k === S.bench; })) S.bench = (opts.filter(function (o) { return has(o.k); })[0] || opts[0]).k;
+    function chip(o) { return '<button type="button" class="chip" data-act="bench" data-v="' + esc(o.k) + '" aria-pressed="' + (o.k === S.bench) + '">' + labelOf(o.d, o.start) + '</button>'; }
+    var main = opts.filter(function (o) { return o.primary; }), other = opts.filter(function (o) { return !o.primary; });
+    var pts = chartPoints(S.bench), label = benchLabel(S.bench), body;
+    if (!pts.length) {
+      body = '<p class="hint">No ' + label + ' times logged yet. They appear here as soon as a rep includes this mark.</p>';
+    } else {
+      var rows = pts.map(function (p, i) {
+        var d = i ? p.best - pts[i - 1].best : null;
+        return '<tr><td>' + monthLabel(p.m) + '</td><td>' + fmt(p.best) + '</td><td>' + fmt(p.avg) + '</td><td>' + p.n + '</td><td' + (d == null ? '' : d < -0.004 ? ' class="up"' : d > 0.004 ? ' class="dn"' : '') + '>' + (d == null ? '–' : sgn(d, 2)) + '</td></tr>';
+      }).reverse().join('');
+      body = '<div class="legend"><span class="lg">Best</span><span class="lg avg">Average</span></div>' +
+        '<div id="chart" class="chartbox" tabindex="0" role="group" aria-label="Best and average ' + esc(label) + ' time by month. Use the left and right arrow keys to move between months."></div>' +
+        (pts.length < 2 ? '<p class="hint">One month so far. The line appears once you time this mark in another month.</p>' : '') +
+        '<div class="scroll"><table class="tbl"><thead><tr><th>Month</th><th>Best</th><th>Avg</th><th>Times</th><th>Change</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }
+    return st + '<div class="chips-wrap" role="group" aria-label="Mark to chart">' + main.map(chip).join('') + '</div>' +
+      (other.length ? '<p class="sechead">Other distances</p><div class="chips-wrap" role="group" aria-label="Other marks">' + other.map(chip).join('') + '</div>' : '') +
+      '<div class="card"><div><h2>' + label + '</h2><p class="hint">Cumulative time at this mark, by month. Lower is faster.</p></div>' + body + '</div>';
+  }
+
+  function niceStep(x) { var a = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10]; for (var i = 0; i < a.length; i++) if (a[i] >= x) return a[i]; return 10; }
+  function drawChart() {
+    var box = document.getElementById('chart'); if (!box) return;
+    var pts = chartPoints(S.bench); box.innerHTML = ''; S.chart = null;
+    if (!pts.length) return;
+    var W = Math.max(box.clientWidth || 320, 260), H = 260, L = 46, R = 16, T = 22, B = 34, PADX = 26;
+    var ph = H - T - B, x0 = L + PADX, x1 = W - R - PADX;
+    var vals = []; pts.forEach(function (p) { vals.push(p.best, p.avg); });
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), margin = Math.max((hi - lo) * 0.25, 0.05), ylo = lo - margin, yhi = hi + margin;
+    var step = niceStep((yhi - ylo) / 4), ticks = [];
+    for (var ti = Math.ceil(ylo / step - 1e-9); ti <= Math.floor(yhi / step + 1e-9); ti++) ticks.push(ti * step);
+    function yp(v) { return T + ph - (v - ylo) / (yhi - ylo) * ph; }
+    var i0 = monthIdx(pts[0].m), i1 = monthIdx(pts[pts.length - 1].m), span = i1 - i0;
+    function xp(m) { return span ? x0 + (monthIdx(m) - i0) / span * (x1 - x0) : (x0 + x1) / 2; }
+    var xs = pts.map(function (p) { return xp(p.m); }), yb = pts.map(function (p) { return yp(p.best); }), ya = pts.map(function (p) { return yp(p.avg); });
+    var n = pts.length, years = pts[0].m.slice(0, 4) !== pts[n - 1].m.slice(0, 4);
+    var every = Math.max(1, Math.ceil((span + 1) / Math.max(2, Math.floor((x1 - x0) / 56))));
+    var MONO = 'font-family="JetBrains Mono, ui-monospace, monospace"';
+    function txt(x, y, anchor, size, fill, s) { return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + anchor + '" font-size="' + size + '" ' + MONO + ' style="fill:' + fill + '">' + s + '</text>'; }
+    function line(arr, ys, color) { return '<polyline fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke:' + color + '" points="' + arr.map(function (x, i) { return x.toFixed(1) + ',' + ys[i].toFixed(1); }).join(' ') + '"/>'; }
+    var aria = esc(benchLabel(S.bench)) + ' by month: ' + pts.map(function (p) { return monthShort(p.m, true) + ' best ' + fmt(p.best) + ', average ' + fmt(p.avg); }).join('; ');
+    var s = '<svg class="chartsvg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + aria + '">';
+    ticks.forEach(function (t) {
+      var y = yp(t);
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke-width="1" style="stroke:var(--grid)"/>' + txt(L - 8, y + 4, 'end', 12, 'var(--muted)', t.toFixed(2));
+    });
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '" stroke-width="1" style="stroke:var(--line)"/>';
+    for (var k = 0; k <= span; k += every) {
+      var mi = i0 + k, ms = Math.floor(mi / 12) + '-' + pad((mi % 12) + 1);
+      s += txt(xp(ms), H - 10, 'middle', 12, 'var(--muted)', monthShort(ms, years));
+    }
+    if (n > 1) s += line(xs, ya, 'var(--series-2)') + line(xs, yb, 'var(--series-1)');
+    pts.forEach(function (p, i) { s += '<circle class="da" cx="' + xs[i].toFixed(1) + '" cy="' + ya[i].toFixed(1) + '" r="4" stroke-width="2" style="fill:var(--series-2);stroke:var(--surface)"/>'; });
+    pts.forEach(function (p, i) { s += '<circle class="db" cx="' + xs[i].toFixed(1) + '" cy="' + yb[i].toFixed(1) + '" r="4" stroke-width="2" style="fill:var(--series-1);stroke:var(--surface)"/>'; });
+    s += txt(xs[n - 1], yb[n - 1] + 21, 'middle', 13, 'var(--ink)', fmt(pts[n - 1].best));
+    if (yb[n - 1] - ya[n - 1] > 8) s += txt(xs[n - 1], ya[n - 1] - 12, 'middle', 13, 'var(--ink)', fmt(pts[n - 1].avg));
+    s += '<line class="xh" x1="0" x2="0" y1="' + T + '" y2="' + (T + ph) + '" stroke-width="1" style="stroke:var(--muted);visibility:hidden"/>';
+    s += '<rect class="hit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + ph + '" fill="transparent" style="touch-action:pan-y;cursor:crosshair"/></svg>';
+    box.innerHTML = s;
+
+    var svg = box.querySelector('svg'), xh = svg.querySelector('.xh'), hit = svg.querySelector('.hit');
+    var dotsB = svg.querySelectorAll('.db'), dotsA = svg.querySelectorAll('.da');
+    var tip = document.createElement('div'); tip.className = 'ctip'; tip.style.visibility = 'hidden'; box.appendChild(tip);
+    var cur = null;
+    function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function row(name, val, color) {
+      var r = mk('div', 'ctr'), key = mk('span', 'ck'); key.style.background = color;
+      r.appendChild(key); r.appendChild(mk('b', 'num', fmt(val))); r.appendChild(mk('span', 'cn', name)); return r;
+    }
+    function dots(active) {
+      dotsB.forEach(function (d, j) { d.setAttribute('r', j === active ? 6 : 4); });
+      dotsA.forEach(function (d, j) { d.setAttribute('r', j === active ? 6 : 4); });
+    }
+    function show(i) {
+      cur = i; var p = pts[i];
+      xh.setAttribute('x1', xs[i]); xh.setAttribute('x2', xs[i]); xh.style.visibility = 'visible'; dots(i);
+      tip.textContent = '';
+      tip.appendChild(mk('div', 'ch', monthLabel(p.m)));
+      tip.appendChild(row('Best', p.best, 'var(--series-1)'));
+      tip.appendChild(row('Average', p.avg, 'var(--series-2)'));
+      tip.appendChild(mk('div', 'ch', plural(p.n, 'time') + ' logged'));
+      tip.style.visibility = 'visible';
+      var w = tip.offsetWidth, left = xs[i] + 14; if (left + w > W) left = xs[i] - 14 - w;
+      tip.style.left = Math.max(0, left) + 'px';
+    }
+    function hide() { cur = null; xh.style.visibility = 'hidden'; tip.style.visibility = 'hidden'; dots(-1); }
+    function near(cx) {
+      var x = cx - svg.getBoundingClientRect().left, bi = 0, bd = 1e9;
+      xs.forEach(function (v, j) { var d = Math.abs(v - x); if (d < bd) { bd = d; bi = j; } });
+      return bi;
+    }
+    hit.addEventListener('pointermove', function (e) { show(near(e.clientX)); });
+    hit.addEventListener('pointerdown', function (e) { show(near(e.clientX)); });
+    hit.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hide(); });
+    S.chart = { n: n, show: show, hide: hide, move: function (dx) { show(Math.max(0, Math.min(n - 1, (cur == null ? n - 1 : cur) + dx))); }, getCur: function () { return cur; } };
+  }
+
+  function bestsHTML() {
+    var st = statusHTML(), g = {};
+    S.sessions.forEach(function (s) {
+      sessionRows(s).forEach(function (x) {
+        var o = g[x.k] = g[x.k] || { d: x.d, start: x.start, list: [] };
+        o.list.push({ t: x.t, date: s.date, at: s.savedAt || '', wind: x.wind, aided: x.aided });
+      });
+    });
+    var keys = Object.keys(g).sort(function (a, b) { return cmpBench(g[a], g[b]); });
+    if (!keys.length) return st + '<div class="empty"><h2>No timed reps yet</h2><p>Your best time at each mark shows here once you log a rep with times.</p></div>';
+    function minOf(l) { return l.reduce(function (a, b) { return b.t < a.t ? b : a; }); }
+    function card(k) {
+      var x = g[k], legal = x.list.filter(function (y) { return !y.aided; });
+      var best = minOf(legal.length ? legal : x.list);
+      var aided = x.list.filter(function (y) { return y.aided && y.t < best.t; });
+      var latest = x.list.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : b.at.localeCompare(a.at); })[0];
+      var ld = latest.t - best.t;
+      return '<article class="best"><div class="best-main"><span class="evt">' + labelOf(x.d, x.start) + '</span><span class="big num">' + fmt(best.t) + '</span></div>' +
+        '<p class="bmeta">Set ' + fmtDay(best.date) + (best.wind != null ? ' · wind ' + sgn(best.wind, 1) + ' m/s' : '') + ' · ' + plural(x.list.length, 'time') + ' logged</p>' +
+        '<p class="bmeta">Latest <span class="num">' + fmt(latest.t) + '</span> (' + (ld < 0.005 ? 'your best' : sgn(ld, 2) + ' s off best') + ')</p>' +
+        (aided.length ? '<p class="bmeta aided">Wind-aided: <span class="num">' + fmt(minOf(aided).t) + '</span> with wind over +2.0 m/s, not counted as your best.</p>' : '') + '</article>';
+    }
+    var main = keys.filter(function (k) { return rank(g[k].d, g[k].start) < 100; }), other = keys.filter(function (k) { return rank(g[k].d, g[k].start) >= 100; });
+    return st + (main.length ? '<div class="bests">' + main.map(card).join('') + '</div>' : '') +
+      (other.length ? '<p class="sechead">Other distances</p><div class="bests">' + other.map(card).join('') + '</div>' : '');
+  }
+
+  function cuesHTML() {
+    var st = statusHTML();
+    var m = {}, none = { n: 0, fn: 0, sum: 0 };
+    S.sessions.forEach(function (s) {
+      s.reps.forEach(function (r) {
+        if (!r.cues || !r.cues.length) { none.n++; if (r.feel) { none.fn++; none.sum += r.feel; } }
+        (r.cues || []).forEach(function (c) {
+          var x = m[c] = m[c] || { n: 0, fn: 0, sum: 0, last: '' };
+          x.n++; if (r.feel) { x.fn++; x.sum += r.feel; } if (s.date > x.last) x.last = s.date;
+        });
+      });
+    });
+    var list = allCues().sort(function (a, b) { return ((m[b] || {}).n || 0) - ((m[a] || {}).n || 0) || a.localeCompare(b); });
+    var rows = list.map(function (c) {
+      var x = m[c];
+      return '<div class="cuerow"><span class="cn">' + esc(c) + '</span><span class="cs">' + (x ? plural(x.n, 'rep') + (x.fn ? ' · feel <span class="num">' + (x.sum / x.fn).toFixed(1) + '</span>' : '') + '<br>last ' + fmtShort(x.last) : 'Not used yet') + '</span></div>';
+    }).join('');
+    return st + '<div class="panel pad"><label for="lib-cue">Add a cue to your list</label><div class="row"><input id="lib-cue" class="in grow" type="text" maxlength="60" placeholder="New cue, e.g. Push the floor" data-lib="1"><button type="button" class="btn" data-act="lib-add">Add</button></div></div>' +
+      '<div class="panel">' + rows + '</div>' +
+      '<p class="hint">Feel is the 1 to 5 rating you give each rep. ' + (none.n ? 'Reps with no cue logged: ' + plural(none.n, 'rep') + (none.fn ? ', average feel ' + (none.sum / none.fn).toFixed(1) : '') + '.' : '') + '</p>';
+  }
+
+  /* ---------- HTML builders: detail ---------- */
+  function repDetail(r, i) {
+    var marks = r.splits.map(function (x) { return x.d; }), res = calcRep(marks, r.splits.map(function (x) { return x.t; }));
+    var peak = -1, pv = 0;
+    res.forEach(function (x, k) { if (x && !x.bad && x.v > pv) { pv = x.v; peak = k; } });
+    var rows = r.splits.map(function (sp, k) {
+      var x = res[k];
+      return '<tr' + (k === peak ? ' class="peak"' : '') + '><td>' + sp.d + ' m</td><td>' + (x ? fmt(x.t) : '–') + '</td><td>' + (x && !x.bad ? fmt(x.seg) : '–') + '</td><td>' + (x && !x.bad ? fmtV(x.v) : '–') + (k === peak ? '<span class="pk">peak</span>' : '') + '</td></tr>';
+    }).join('');
+    var tot = repTotal(r);
+    var meta = [r.distance + ' m', r.start];
+    var windTxt = r.wind != null ? 'Wind ' + sgn(r.wind, 1) + ' m/s' + (isAided(r) ? ' <span class="aided">wind-aided</span>' : (Number(r.distance) === 100 || Number(r.distance) === 200 ? ' legal' : '')) : '';
+    return '<section class="rd"><div class="rd-head"><h3>Rep ' + (i + 1) + '</h3><span class="muted">' + meta.join(' · ') + '</span><span class="rep-total num">' + fmt(tot) + '</span></div>' +
+      '<div class="scroll"><table class="tbl"><thead><tr><th>Mark</th><th>Time</th><th>Split</th><th>m/s</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      (peak >= 0 ? '<p class="hint">Fastest segment: ' + res[peak].from + '–' + res[peak].to + ' m at ' + fmtV(pv) + ' m/s.</p>' : '') +
+      (windTxt || r.feel ? '<p class="hint">' + [windTxt, r.feel ? 'Feel ' + r.feel + ' of 5' : ''].filter(Boolean).join(' · ') + '</p>' : '') +
+      (r.cues && r.cues.length ? '<div class="chips-ro" aria-label="Cues used">' + r.cues.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' : '') +
+      (r.note ? '<p class="notes">' + esc(r.note) + '</p>' : '') + '</section>';
+  }
+  function detailHTML(s) {
+    var yr = parseD(s.date).getFullYear();
+    return '<div class="detail"><button type="button" class="link back" data-act="back">← Back to log</button>' +
+      '<h2 id="dh" tabindex="-1">' + fmtDay(s.date) + ' ' + yr + '</h2>' +
+      '<p class="dmeta">' + esc(s.type) + (s.venue ? ' · ' + esc(s.venue) : '') + (s.example ? ' <span class="tag">Example</span>' : '') + '</p>' +
+      (s.conditions ? '<p class="muted">' + esc(s.conditions) + '</p>' : '') +
+      (s.notes ? '<p class="notes">' + esc(s.notes) + '</p>' : '') +
+      s.reps.map(repDetail).join('') +
+      (S.confirm ? '<div class="confirm" role="alert"><p>Delete this session and all its reps? This cannot be undone.</p><div class="row"><button type="button" class="btn" data-act="cancel-delete">Keep it</button><button type="button" class="btn danger" data-act="delete">Delete session</button></div></div>' :
+        '<div class="actions"><button type="button" class="btn primary" data-act="edit">Edit</button><button type="button" class="btn" data-act="repeat">Repeat this session</button><button type="button" class="btn danger" data-act="ask-delete">Delete</button></div>') +
+      '</div>';
+  }
+
+  /* ---------- HTML builders: editor ---------- */
+  function editBar() {
+    return '<div class="editbar"><button type="button" class="btn" data-act="cancel">Cancel</button><button type="button" class="btn primary" data-act="save">Save session</button></div>';
+  }
+  function cueChip(r, c) {
+    return '<button type="button" class="chip" data-act="cue" data-v="' + esc(c) + '" aria-pressed="' + (r.cues.indexOf(c) >= 0) + '">' + esc(c) + '</button>';
+  }
+  function timesHTML(r) {
+    var marks = marksFrom(r.distance, r.markText);
+    if (!marks.length) return '<p class="hint">Enter a distance to add split times.</p>';
+    return marks.map(function (d) {
+      var key = String(d).replace('.', '_'), fin = d === Number(r.distance);
+      return '<div class="tcell"><label for="rt-' + r.id + '-' + key + '">' + d + ' m' + (fin ? ' finish' : '') + '</label>' +
+        '<input id="rt-' + r.id + '-' + key + '" class="in num" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" value="' + esc(r.t[d] || '') + '" data-f="t" data-d="' + d + '">' +
+        '<div class="calc" data-calc="' + d + '"></div></div>';
+    }).join('');
+  }
+  function repHTML(r, i) {
+    var id = r.id;
+    return '<section class="rep" data-rep="' + id + '" aria-label="Rep ' + (i + 1) + '">' +
+      '<div class="rep-head"><h3>Rep <span class="rep-n">' + (i + 1) + '</span></h3><span class="rep-total num" data-total>–</span>' +
+      '<div class="rep-act"><button type="button" class="link" data-act="dup-rep">Copy rep</button><button type="button" class="link danger" data-act="del-rep">Remove</button></div></div>' +
+      '<div class="field"><label for="rd-' + id + '">Distance (m)</label><div class="row">' +
+      DISTS.map(function (d) { return '<button type="button" class="chip" data-act="dist" data-v="' + d + '" aria-pressed="' + (String(d) === String(r.distance)) + '">' + d + '</button>'; }).join('') +
+      '<input id="rd-' + id + '" class="in short num" type="text" inputmode="numeric" value="' + esc(r.distance) + '" data-f="dist"></div></div>' +
+      '<div class="field"><span class="lbl">Start</span><div class="row" role="group" aria-label="Start type">' +
+      STARTS.map(function (s) { return '<button type="button" class="chip" data-act="start" data-v="' + s + '" aria-pressed="' + (r.start === s) + '">' + s + '</button>'; }).join('') + '</div></div>' +
+      '<div class="field"><label for="rm-' + id + '">Split marks (m)</label><input id="rm-' + id + '" class="in num" type="text" inputmode="text" value="' + esc(r.markText) + '" data-f="marks" placeholder="30, 60">' +
+      '<div class="row"><button type="button" class="chip" data-act="marks" data-v="none">Finish only</button><button type="button" class="chip" data-act="marks" data-v="102030">10, 20, 30</button><button type="button" class="chip" data-act="marks" data-v="3060">30, 60</button><button type="button" class="chip" data-act="marks" data-v="10">Every 10 m</button><button type="button" class="chip" data-act="marks" data-v="20">Every 20 m</button></div>' +
+      '<span class="hint">Separate marks with commas. The finish is added automatically. Enter cumulative time at each mark.</span></div>' +
+      '<div class="times" data-times>' + timesHTML(r) + '</div>' +
+      '<div class="fgrid"><div class="field"><label for="rw-' + id + '">Wind (m/s)</label><input id="rw-' + id + '" class="in num" type="text" inputmode="decimal" placeholder="+0.0" value="' + esc(r.wind) + '" data-f="wind"><span class="hint">Legal up to +2.0 for 100 m and 200 m.</span></div>' +
+      '<div class="field"><span class="lbl" id="fl-' + id + '">Feel</span><div class="row" role="group" aria-labelledby="fl-' + id + '">' +
+      [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" class="chip" data-act="feel" data-v="' + n + '" aria-pressed="' + (r.feel === n) + '">' + n + '</button>'; }).join('') + '</div><span class="hint">1 rough, 5 flowing.</span></div></div>' +
+      '<div class="field"><span class="lbl">Cues used</span><div class="cuelist" data-cuelist>' + allCues().map(function (c) { return cueChip(r, c); }).join('') + '</div>' +
+      '<div class="row"><input id="rc-' + id + '" class="in grow" type="text" maxlength="60" placeholder="New cue, e.g. Push the floor" data-f="newcue"><button type="button" class="btn" data-act="add-cue">Add</button></div></div>' +
+      '<div class="field"><label for="rn-' + id + '">Rep notes</label><textarea id="rn-' + id + '" class="in" rows="2" maxlength="500" data-f="note" placeholder="Reaction, drive phase, anything to remember">' + esc(r.note) + '</textarea></div>' +
+      '</section>';
+  }
+  function editorHTML() {
+    var d = S.draft;
+    return '<div class="detail"><h2 id="edith" tabindex="-1">' + (d.isNew ? 'New session' : 'Edit session') + '</h2>' + editBar() +
+      '<p class="alert" id="err" role="alert" hidden></p>' +
+      '<div class="card"><div class="fgrid"><div class="field"><label for="sess-date">Date</label><input id="sess-date" class="in" type="date" value="' + esc(d.date) + '" data-sf="date"></div>' +
+      '<div class="field"><label for="sess-venue">Track or venue</label><input id="sess-venue" class="in" type="text" maxlength="80" value="' + esc(d.venue) + '" data-sf="venue" placeholder="Home track"></div></div>' +
+      '<div class="field"><label for="sess-cond">Conditions</label><input id="sess-cond" class="in" type="text" maxlength="120" value="' + esc(d.conditions) + '" data-sf="conditions" placeholder="Dry, 29°C, light headwind"></div>' +
+      '<div class="field"><span class="lbl">Session type</span><div class="row" role="group" aria-label="Session type">' +
+      TYPES.map(function (t) { return '<button type="button" class="chip" data-act="type" data-v="' + esc(t) + '" aria-pressed="' + (d.type === t) + '">' + esc(t) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="field"><label for="sess-notes">Session notes</label><textarea id="sess-notes" class="in" rows="3" maxlength="1000" data-sf="notes" placeholder="What worked, what to fix next week">' + esc(d.notes) + '</textarea></div></div>' +
+      '<div id="reps">' + d.reps.map(repHTML).join('') + '</div>' +
+      '<button type="button" class="btn wide" data-act="add-rep">Add rep</button>' + editBar() + '</div>';
+  }
+
+  /* ---------- editor live updates ---------- */
+  function updateCalc(sec, r) {
+    if (!sec) return;
+    var marks = marksFrom(r.distance, r.markText), res = calcRep(marks, marks.map(function (d) { return toNum(r.t[d]); }));
+    marks.forEach(function (d, i) {
+      var c = sec.querySelector('[data-calc="' + d + '"]'); if (!c) return;
+      var x = res[i];
+      c.innerHTML = !x ? '' : x.bad ? '<span class="err">Check order</span>' : '<span>' + fmt(x.seg) + ' s</span><span>' + fmtV(x.v) + ' m/s</span>';
+    });
+    var fin = res[res.length - 1], tot = sec.querySelector('[data-total]');
+    if (tot) tot.textContent = fin && !fin.bad ? fmt(fin.t) : '–';
+  }
+  function refreshTimes(sec, r) {
+    sec.querySelector('[data-times]').innerHTML = timesHTML(r);
+    updateCalc(sec, r);
+  }
+  function setDistance(sec, r, val, typed) {
+    r.distance = String(val).trim(); r.markText = defaultMarks(r.distance);
+    if (!typed) sec.querySelector('[data-f="dist"]').value = r.distance;
+    sec.querySelector('[data-f="marks"]').value = r.markText;
+    sec.querySelectorAll('[data-act="dist"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === r.distance)); });
+    refreshTimes(sec, r);
+  }
+  function setPressed(group, btn) {
+    group.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === btn)); });
+  }
+  function renumber() {
+    view.querySelectorAll('.rep').forEach(function (s, i) { s.querySelector('.rep-n').textContent = i + 1; s.setAttribute('aria-label', 'Rep ' + (i + 1)); });
+  }
+  function showErr(msg) { var e = document.getElementById('err'); if (!e) return; e.textContent = msg; e.hidden = !msg; if (msg) e.scrollIntoView({ block: 'center' }); }
+  function insertRep(r, afterSec) {
+    var host = document.getElementById('reps'), html = repHTML(r, 0);
+    if (afterSec) afterSec.insertAdjacentHTML('afterend', html); else host.insertAdjacentHTML('beforeend', html);
+    var sec = host.querySelector('[data-rep="' + r.id + '"]');
+    updateCalc(sec, r); renumber();
+    var first = sec.querySelector('[data-f="t"]'); if (first) { first.focus({ preventScroll: true }); }
+    sec.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  function addCueTo(sec, r, text) {
+    text = String(text || '').trim(); if (!text) return;
+    var known = allCues().filter(function (c) { return c.toLowerCase() === text.toLowerCase(); })[0];
+    var name = known || text;
+    if (!known) { S.library.push(name); saveLibrary(); }
+    if (r.cues.indexOf(name) < 0) r.cues.push(name);
+    view.querySelectorAll('[data-cuelist]').forEach(function (list) {
+      var rr = S.draft.reps.find(function (x) { return x.id === list.closest('[data-rep]').dataset.rep; });
+      var chip = Array.prototype.filter.call(list.children, function (b) { return b.dataset.v === name; })[0];
+      if (!chip) { list.insertAdjacentHTML('beforeend', cueChip(rr, name)); chip = list.lastElementChild; }
+      chip.setAttribute('aria-pressed', String(rr.cues.indexOf(name) >= 0));
+    });
+    var inp = sec.querySelector('[data-f="newcue"]'); if (inp) inp.value = '';
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    var list = S.view === 'list';
+    document.getElementById('new').hidden = !list;
+    document.getElementById('tabs').hidden = !list;
+    document.querySelectorAll('.tab').forEach(function (t) { if (t.dataset.tab === S.tab) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+    if (S.view === 'edit' && S.draft) {
+      view.innerHTML = editorHTML();
+      S.draft.reps.forEach(function (r) { updateCalc(view.querySelector('[data-rep="' + r.id + '"]'), r); });
+    } else if (S.view === 'detail') {
+      var s = S.sessions.filter(function (x) { return x.id === S.detailId; })[0];
+      if (!s) { S.view = 'list'; return render(); }
+      view.innerHTML = detailHTML(s);
+    } else {
+      view.innerHTML = S.tab === 'bests' ? bestsHTML() : S.tab === 'cues' ? cuesHTML() : S.tab === 'progress' ? progressHTML() : logHTML();
+      if (S.tab === 'progress') drawChart();
+    }
+  }
+  function go(v) {
+    S.view = v; S.confirm = false; render(); window.scrollTo(0, 0);
+    var h = view.querySelector('#edith, #dh'); if (h) h.focus({ preventScroll: true });
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return;
+    var act = b.dataset.act, sec = b.closest('[data-rep]'), r = sec && S.draft ? S.draft.reps.find(function (x) { return x.id === sec.dataset.rep; }) : null;
+    switch (act) {
+      case 'tab': S.tab = b.dataset.tab; render(); break;
+      case 'bench': S.bench = b.dataset.v; render(); break;
+      case 'new': S.draft = newDraft(); S.returnTo = 'list'; go('edit'); break;
+      case 'open': S.detailId = b.dataset.id; go('detail'); break;
+      case 'back': go('list'); break;
+      case 'edit': var cur = S.sessions.filter(function (x) { return x.id === S.detailId; })[0]; if (!cur) break; S.draft = toDraft(cur, false); S.returnTo = 'detail'; go('edit'); break;
+      case 'repeat': var src = S.sessions.filter(function (x) { return x.id === S.detailId; })[0]; if (!src) break; S.draft = toDraft(src, true); S.returnTo = 'detail'; go('edit'); break;
+      case 'ask-delete': S.confirm = true; render(); break;
+      case 'cancel-delete': S.confirm = false; render(); break;
+      case 'delete':
+        b.disabled = true;
+        deleteSession(S.detailId).then(function () { S.detailId = null; go('list'); }).catch(function () { b.disabled = false; S.confirm = false; render(); });
+        break;
+      case 'clear-examples':
+        (async function () { var ex = S.sessions.filter(function (s) { return s.example; }); for (var i = 0; i < ex.length; i++) { try { await deleteSession(ex[i].id); } catch (er) {} } render(); })();
+        break;
+      case 'lib-add': var li = document.getElementById('lib-cue'); var txt = li.value.trim(); if (txt && !allCues().some(function (c) { return c.toLowerCase() === txt.toLowerCase(); })) { S.library.push(txt); saveLibrary(); } render(); break;
+      case 'cancel': S.draft = null; if (S.returnTo === 'detail' && S.detailId && S.sessions.some(function (x) { return x.id === S.detailId; })) go('detail'); else go('list'); break;
+      case 'save': onSave(); break;
+      case 'type': S.draft.type = b.dataset.v; setPressed(b.parentElement, b); break;
+      case 'add-rep': var lastRep = S.draft.reps[S.draft.reps.length - 1]; var nr = newRep(lastRep); S.draft.reps.push(nr); insertRep(nr, null); break;
+      case 'dup-rep': if (!r) break; var cp = newRep(r); S.draft.reps.splice(S.draft.reps.indexOf(r) + 1, 0, cp); insertRep(cp, sec); break;
+      case 'del-rep':
+        if (!r) break;
+        if (S.draft.reps.length < 2) { showErr('A session needs at least one rep.'); break; }
+        S.draft.reps.splice(S.draft.reps.indexOf(r), 1); sec.remove(); renumber(); break;
+      case 'dist': if (r) setDistance(sec, r, b.dataset.v, false); break;
+      case 'start': if (r) { r.start = b.dataset.v; setPressed(b.parentElement, b); } break;
+      case 'marks':
+        if (!r) break;
+        var v = b.dataset.v, d = Number(r.distance);
+        r.markText = v === 'none' ? '' : v === '3060' ? '30, 60' : v === '102030' ? '10, 20, 30' : everyN(d, Number(v));
+        sec.querySelector('[data-f="marks"]').value = r.markText; refreshTimes(sec, r); break;
+      case 'feel':
+        if (!r) break;
+        var n = Number(b.dataset.v); r.feel = r.feel === n ? null : n;
+        b.parentElement.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(Number(x.dataset.v) === r.feel)); }); break;
+      case 'cue':
+        if (!r) break;
+        var c = b.dataset.v, k = r.cues.indexOf(c); if (k >= 0) r.cues.splice(k, 1); else r.cues.push(c);
+        b.setAttribute('aria-pressed', String(k < 0)); break;
+      case 'add-cue': if (r) addCueTo(sec, r, sec.querySelector('[data-f="newcue"]').value); break;
+    }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!S.draft || !t.dataset) return;
+    if (t.dataset.sf) { S.draft[t.dataset.sf] = t.value; return; }
+    var f = t.dataset.f; if (!f) return;
+    var sec = t.closest('[data-rep]'); if (!sec) return;
+    var r = S.draft.reps.find(function (x) { return x.id === sec.dataset.rep; }); if (!r) return;
+    if (f === 't') { r.t[t.dataset.d] = t.value; updateCalc(sec, r); }
+    else if (f === 'dist') setDistance(sec, r, t.value, true);
+    else if (f === 'marks') { r.markText = t.value; refreshTimes(sec, r); }
+    else if (f === 'wind') r.wind = t.value;
+    else if (f === 'note') r.note = t.value;
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var t = e.target;
+    if (t.dataset && t.dataset.f === 'newcue') { e.preventDefault(); var sec = t.closest('[data-rep]'); var r = S.draft.reps.find(function (x) { return x.id === sec.dataset.rep; }); addCueTo(sec, r, t.value); }
+    else if (t.id === 'lib-cue') { e.preventDefault(); document.querySelector('[data-act="lib-add"]').click(); }
+  });
+
+  async function onSave() {
+    if (S.saving) return;
+    var built = buildSession();
+    if (built.err) { showErr(built.err); return; }
+    showErr(''); S.saving = true;
+    var btns = document.querySelectorAll('[data-act="save"]');
+    btns.forEach(function (x) { x.disabled = true; x.textContent = 'Saving…'; });
+    try {
+      await saveSession(built.session);
+      S.detailId = built.session.id; S.draft = null; S.saving = false; go('detail');
+    } catch (err) {
+      S.saving = false;
+      btns.forEach(function (x) { x.disabled = false; x.textContent = 'Save session'; });
+      showErr('Could not save this session' + (err && err.message ? ': ' + err.message : '') + '. Your entries are still here, try again.');
+    }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target.id === 'chart' && S.chart && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); S.chart.move(e.key === 'ArrowLeft' ? -1 : 1); }
+  });
+  document.addEventListener('focusin', function (e) {
+    if (e.target.id === 'chart' && S.chart) S.chart.show(S.chart.getCur() == null ? S.chart.n - 1 : S.chart.getCur());
+  });
+  document.addEventListener('focusout', function (e) { if (e.target.id === 'chart' && S.chart) S.chart.hide(); });
+  var rt;
+  window.addEventListener('resize', function () {
+    cancelAnimationFrame(rt);
+    rt = requestAnimationFrame(function () { if (S.view === 'list' && S.tab === 'progress') drawChart(); });
+  });
+
+  init();
+})();
+</script>
+
+</body></html>
